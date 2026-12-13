@@ -1,5 +1,5 @@
 # Test builds of PR #471 (controller support) in chucksmith's fork.
-# Same build steps as pre_release.yml, minus SignPath signing and the release/tag jobs.
+# Same build steps as release.yml (stable flavor), minus SignPath signing and the release/tag jobs.
 name: Test build (PR 471)
 
 on:
@@ -33,7 +33,7 @@ jobs:
         cat ./pubspec_old.yaml | grep -v media_kit_libs > ./pubspec.yaml
      - name: Build linux
        working-directory: ./jackbox_patcher
-       run: flutter build linux --build-name $BUILD_NAME -t ./lib/main_beta.dart
+       run: flutter build linux --build-name $BUILD_NAME -t ./lib/main_release.dart
      - uses: actions/upload-artifact@v4
        with:
           name: JackboxUtility_Linux_pr471
@@ -51,7 +51,7 @@ jobs:
         channel: 'stable'
      - name: Build windows
        working-directory: ./jackbox_patcher
-       run: flutter build windows --build-name $env:BUILD_NAME -t ./lib/main_beta.dart
+       run: flutter build windows --build-name $env:BUILD_NAME -t ./lib/main_release.dart
      - name: Build media_kit_remover tool
        working-directory: ./tools/media_kit_remover
        run: |
