@@ -10,10 +10,11 @@ import 'package:jackbox_patcher/services/gamepad/gamepad_intents.dart';
 import 'package:jackbox_patcher/services/gamepad/gamepad_mapper.dart';
 import 'package:jackbox_patcher/services/gamepad/launcher_window.dart';
 import 'package:jackbox_patcher/services/gamepad/sources/abstract_gamepad_source.dart';
+import 'package:jackbox_patcher/services/gamepad/sources/evdev_gamepad_source.dart';
 import 'package:jackbox_patcher/services/gamepad/sources/xinput_gamepad_source.dart';
 import 'package:jackbox_patcher/services/logger/logger.dart';
 
-/// Lets the user navigate the app with an Xbox controller (Windows only).
+/// Lets the user navigate the app with an Xbox controller (Windows and Linux).
 ///
 /// Controller inputs are sent to the focused widget as the same intents as the
 /// keyboard (arrows, Enter, Esc), so every focusable widget works with it.
@@ -119,14 +120,13 @@ class GamepadService {
 
   /// Start listening to the controllers. Does nothing if it's already started.
   void init() {
-    // Only Windows is supported for now: the controllers are read with XInput and LauncherWindow uses Win32.
-    // Another platform needs another AbstractGamepadSource (e.g. with the gamepads package) and its own way to
-    // know if the app window is in front.
-    if (!Platform.isWindows || _source != null) {
+    // The controllers are read with XInput on Windows and with the input events on Linux. Another platform needs
+    // another AbstractGamepadSource (e.g. with the gamepads package).
+    if (!(Platform.isWindows || Platform.isLinux) || _source != null) {
       return;
     }
     JULogger().i("[GAMEPAD] Starting controller support");
-    _source = XInputGamepadSource();
+    _source = Platform.isWindows ? XInputGamepadSource() : EvdevGamepadSource();
     _launcherWindow = LauncherWindow();
     _wasForeground = false;
     HardwareKeyboard.instance.addHandler(_onKeyEvent);

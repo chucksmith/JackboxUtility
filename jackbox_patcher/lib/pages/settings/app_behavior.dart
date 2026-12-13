@@ -83,9 +83,9 @@ class _AppBehaviorSettingsState extends State<AppBehaviorSettings> {
                   isChecked: UserData().settings.isDiscordRPCActivated,
                   setter: UserData().settings.setDiscordRPC,
                   parentReload: () => setState(() {})) : const SizedBox(height: 0),
-              SizedBox(height: (Platform.isWindows ? 10 : 0)),
-              // controller support is only available on Windows
-              Platform.isWindows ? BooleanSetting(
+              SizedBox(height: ((Platform.isWindows || Platform.isLinux) ? 10 : 0)),
+              // controller support is available on Windows and Linux
+              (Platform.isWindows || Platform.isLinux) ? BooleanSetting(
                   title: TranslationsHelper()
                       .appLocalizations!
                       .settings_controller_support_title,
@@ -95,9 +95,9 @@ class _AppBehaviorSettingsState extends State<AppBehaviorSettings> {
                   isChecked: UserData().settings.isControllerSupportActivated,
                   setter: UserData().settings.setControllerSupport,
                   parentReload: () => setState(() {})) : const SizedBox(height: 0),
-              SizedBox(height: (Platform.isWindows && UserData().settings.isControllerSupportActivated ? 10 : 0)),
+              SizedBox(height: ((Platform.isWindows || Platform.isLinux) && UserData().settings.isControllerSupportActivated ? 10 : 0)),
               // the bar of the controller buttons is only there when the controller support is on
-              Platform.isWindows && UserData().settings.isControllerSupportActivated ? ValueListenableBuilder<bool>(
+              (Platform.isWindows || Platform.isLinux) && UserData().settings.isControllerSupportActivated ? ValueListenableBuilder<bool>(
                   // also changed by the View button of the controller, even while this page is open
                   valueListenable: GamepadService().buttonBarEnabled,
                   builder: (context, buttonBarEnabled, _) => BooleanSetting(
