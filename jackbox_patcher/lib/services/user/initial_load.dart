@@ -60,6 +60,7 @@ class InitialLoad {
         await findBestServer(context);
       } else {
         await Navigator.pushNamed(context, "/serverSelect");
+        await UserData().restorePreviousServerIfNoneSelected();
         automaticGameFindNotificationAvailable = true;
       }
     }
@@ -138,6 +139,7 @@ class InitialLoad {
       }
     }
     await Navigator.pushNamed(context, "/serverSelect");
+    await UserData().restorePreviousServerIfNoneSelected();
   }
 
   static void openLauncher(context) {

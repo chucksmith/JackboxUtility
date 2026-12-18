@@ -8,6 +8,7 @@ import 'package:jackbox_patcher/services/error/error.dart';
 import 'package:jackbox_patcher/services/user/user_data.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../components/closable_route_with_esc.dart';
 import '../../components/dialogs/custom_server_dialog.dart';
 import '../../services/translations/translations_helper.dart';
 
@@ -44,7 +45,11 @@ class _SelectServerPageState extends State<SelectServerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationView(
+    // B or Esc cancels only when changing the server: on the first launch one must be chosen
+    return ClosableRouteWithEsc(
+        close: UserData().canCancelServerChange,
+        stopVideo: false,
+        child: NavigationView(
         content: ListView(
       children: [
         Column(children: [
@@ -63,7 +68,7 @@ class _SelectServerPageState extends State<SelectServerPage> {
                     servers.length, (index) => _buildServerCard(servers[index]))
                   ..add(_buildAddServerCard()))): _buildLoadingServers(),
       ],
-    ));
+    )));
   }
 
   Widget _buildLoadingServers() {

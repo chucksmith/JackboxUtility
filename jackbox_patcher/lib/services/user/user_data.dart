@@ -258,8 +258,22 @@ class UserData {
     return lastWindowInformations;
   }
 
+  /// The server used before it was cleared to choose another one, so the choice can be cancelled
+  String? _previousSelectedServer;
+
+  /// Whether the server selection can be cancelled: it was opened to change the server, not on the first launch
+  bool get canCancelServerChange => getSelectedServer() == null && _previousSelectedServer != null;
+
+  /// Puts the previous server back if the selection was cancelled without choosing one
+  Future<void> restorePreviousServerIfNoneSelected() async {
+    if (canCancelServerChange) {
+      await setSelectedServer(_previousSelectedServer);
+    }
+  }
+
   Future<void> setSelectedServer(String? server) async {
     if (server == null) {
+      _previousSelectedServer = getSelectedServer() ?? _previousSelectedServer;
       await preferences.remove("selected_server");
     } else {
       await preferences.setString("selected_server", server);
